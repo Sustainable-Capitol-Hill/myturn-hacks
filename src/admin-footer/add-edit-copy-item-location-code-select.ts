@@ -3,8 +3,11 @@
 // Implements proposal/discussion from our October 2025 board meeting:
 // https://docs.google.com/document/d/1C8SA-lwJBuDkQ2UlIHkiWYxPWrXW0P5M628AHb4OMAo
 // https://docs.google.com/document/d/16EwArqpL4jVmazed9BBHsQstZOiqqeaNVvaGF30ERoM
+// Applies to the "Copy Item" and "Edit Item" pages following discussion in
+// December 2026:
+// https://sustainablecaphill.slack.com/archives/C09SNCUU01H/p1796507895076639
 
-const validLocationCodes = {
+const validLocationCodes: Record<string, string[]> = {
   "Inventory Room": [
     "A",
     "B Floor",
@@ -100,7 +103,11 @@ const validLocationCodes = {
   Other: ["Front Desk Area", "Upstairs"],
 };
 
-if (window.location.pathname === "/library/orgInventory/create") {
+if (
+  window.location.pathname === "/library/orgInventory/create" ||
+  /^\/library\/orgInventory\/edit\/\d+$/.test(window.location.pathname) ||
+  /^\/library\/orgInventory\/copy\/\d+$/.test(window.location.pathname)
+) {
   document.addEventListener("DOMContentLoaded", function () {
     // Hide the "use default" button. Must be iterated through since different
     // viewport sizes have different hidden/shown button elements.
@@ -121,13 +128,29 @@ if (window.location.pathname === "/library/orgInventory/create") {
     locationCodeSelect.className = "form-control";
     locationCodeSelect.required = true;
 
-    // Add a default, unselectable option
-    const defaultOption = document.createElement("option");
-    defaultOption.value = "";
-    defaultOption.text = "";
-    defaultOption.disabled = true;
-    defaultOption.selected = true;
-    locationCodeSelect.appendChild(defaultOption);
+    // Add a default option, if in the "Add Item" interface or if the existing
+    // location code is not a valid one
+    const existingLocationCode = document
+      .querySelector<HTMLInputElement>("input#attribute_location_code")
+      ?.value.trim();
+    if (
+      !existingLocationCode ||
+      !Object.values(validLocationCodes).some((codes) =>
+        codes.includes(existingLocationCode),
+      )
+    ) {
+      const defaultOption = document.createElement("option");
+
+      defaultOption.value = existingLocationCode ?? "";
+      defaultOption.text = existingLocationCode ?? "";
+
+      if (!existingLocationCode) {
+        defaultOption.disabled = true;
+      }
+
+      defaultOption.selected = true;
+      locationCodeSelect.appendChild(defaultOption);
+    }
 
     // Populate the select element with all valid location codes
     for (const [area, locations] of Object.entries(validLocationCodes)) {
@@ -138,6 +161,11 @@ if (window.location.pathname === "/library/orgInventory/create") {
         const option = document.createElement("option");
         option.value = location;
         option.text = location;
+
+        if (location === existingLocationCode) {
+          option.selected = true;
+        }
+
         optgroup.appendChild(option);
       });
 

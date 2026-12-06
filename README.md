@@ -37,11 +37,7 @@ This server:
 1. builds the current contents of `src/admin-footer/index.ts` and `src/public-footer/index.ts` whenever any files in the `src` directory are changed, including source maps
 2. injects these two scripts into our MyTurn site, _replacing_ the deployed/production scripts
 
-By default this targets the MyTurn test instance at [https://capitolhill.test.myturn.com](https://capitolhill.test.myturn.com) but you can override this when an environment variable if you want, e.g.,
-
-```bash
-MYTURN=https://capitolhill.myturn.com yarn dev
-```
+By default this targets the MyTurn test instance at [https://capitolhill.test.myturn.com](https://capitolhill.test.myturn.com) but you can override this when an environment variable if you want; for example `MYTURN=https://capitolhill.myturn.com yarn dev` will proxy the production site (although doing this is not advised).
 
 You can also override the `HOST` or `PORT` via environment variables.
 
